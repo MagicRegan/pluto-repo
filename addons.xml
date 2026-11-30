@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.aussport.guide" name="Pluto" version="0.2.6" provider-name="MagicRegan">
+<addon id="plugin.video.aussport.guide" name="Pluto" version="0.2.7" provider-name="MagicRegan">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="inputstream.adaptive" version="19.0.0" optional="true"/>
@@ -29,7 +29,7 @@ This add-on ships no streams of its own and does not bypass any paywall or DRM.<
             <icon>resources/icon.png</icon>
             <fanart>resources/fanart.jpg</fanart>
         </assets>
-        <news>v0.2.6 - Home: no news channels, more live shows, NEW MOVIES and NEW TV SHOWS rows; ABC News and News Breakfast pictures. v0.2.5 - Movies and TV Shows show three full rows with titles; Adult Animation row; watchlist View all; liked shows shape movie picks and back; Search lists titles before actors; recent-search chips only orange when focused. v0.2.4 - Add to Watchlist feeds You might like at once. v0.2.3 - Search: Down from the 123#/space row always lands on the results; pinned Home Network and Sunrise pictures. v0.2.2 - Updates arrive from the Pluto repository on GitHub; IR remotes, full-page Settings, Search progress bars, fixed 10 s seek. v0.2.1 - Renamed Pluto with a new icon (version bump so Kodi refreshes the cached icon and name); Mad Titan movies, shows, sport and live channels merged into the existing sections; automatic stream selection; OpenSubtitles for movies and episodes.
+        <news>v0.2.7 - Adult Animation row is Western adult cartoons, not anime. v0.2.6 - Home: no news channels, more live shows, NEW MOVIES and NEW TV SHOWS rows; ABC News and News Breakfast pictures. v0.2.5 - Movies and TV Shows show three full rows with titles; Adult Animation row; watchlist View all; liked shows shape movie picks and back; Search lists titles before actors; recent-search chips only orange when focused. v0.2.4 - Add to Watchlist feeds You might like at once. v0.2.3 - Search: Down from the 123#/space row always lands on the results; pinned Home Network and Sunrise pictures. v0.2.2 - Updates arrive from the Pluto repository on GitHub; IR remotes, full-page Settings, Search progress bars, fixed 10 s seek. v0.2.1 - Renamed Pluto with a new icon (version bump so Kodi refreshes the cached icon and name); Mad Titan movies, shows, sport and live channels merged into the existing sections; automatic stream selection; OpenSubtitles for movies and episodes.
 v0.1.0 - first release: Foxtel-style live guide, sport filter, catch-up app tiles.</news>
     </extension>
 </addon>
