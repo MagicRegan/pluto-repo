@@ -1,0 +1,243 @@
+# Pluto <-> Alexa package for Home Assistant.
+# Copy to <config>/packages/pluto_alexa.yaml and add to configuration.yaml:
+#   homeassistant:
+#     packages: !include_dir_named packages
+# secrets.yaml needs:  kodi_host: 192.168.x.x   kodi_user: kodi   kodi_pass: <web-server password>
+# Every script here is exposed to Alexa as a scene -> "Alexa, turn on <alias>"; Routines give natural phrasing.
+
+rest_command:
+  pluto_say:
+    url: "http://{{ host }}:8080/jsonrpc"
+    method: POST
+    username: !secret kodi_user
+    password: !secret kodi_pass
+    content_type: "application/json"
+    timeout: 15
+    payload: >
+      {"jsonrpc":"2.0","id":1,"method":"JSONRPC.NotifyAll",
+       "params":{"sender":"pluto","message":"say",
+                 "data":{"say":"{{ say | replace('"', '') }}"}}}
+
+input_text:
+  pluto_search:
+    name: Pluto search words
+    max: 100
+  pluto_pending:
+    name: Pluto command waiting for Kodi
+    max: 100
+
+script:
+  # ---- one helper every other script calls ----
+  pluto_voice:
+    alias: Pluto voice command
+    fields:
+      say: {description: "Sentence Pluto understands", example: "play fox footy"}
+    sequence:
+      # Kodi still starting (or the Pi was just switched on): keep the sentence, the automation below sends it
+      - if:
+          - condition: state
+            entity_id: media_player.kodi
+            state: unavailable
+        then:
+          - service: input_text.set_value
+            target: {entity_id: input_text.pluto_pending}
+            data: {value: "{{ say }}"}
+        else:
+          - service: rest_command.pluto_say
+            data:
+              host: !secret kodi_host
+              say: "{{ say }}"
+
+  # ---- TV / power ----
+  pluto_tv_on:
+    alias: TV On
+    icon: mdi:television
+    sequence: [{service: script.pluto_voice, data: {say: "turn on the tv"}}]
+  pluto_tv_off:
+    alias: TV Off
+    icon: mdi:television-off
+    sequence: [{service: script.pluto_voice, data: {say: "turn off the tv"}}]
+  pluto_stop:
+    alias: TV Stop
+    sequence: [{service: script.pluto_voice, data: {say: "stop"}}]
+
+  # ---- sections ----
+  pluto_home:
+    alias: Pluto Home
+    sequence: [{service: script.pluto_voice, data: {say: "go home"}}]
+  pluto_guide:
+    alias: TV Guide
+    sequence: [{service: script.pluto_voice, data: {say: "open the guide"}}]
+  pluto_favourites:
+    alias: My Channels
+    sequence: [{service: script.pluto_voice, data: {say: "open favourites"}}]
+  pluto_sport:
+    alias: Pluto Sport
+    sequence: [{service: script.pluto_voice, data: {say: "open sport"}}]
+  pluto_movies:
+    alias: Pluto Movies
+    sequence: [{service: script.pluto_voice, data: {say: "open movies"}}]
+  pluto_shows:
+    alias: Pluto Shows
+    sequence: [{service: script.pluto_voice, data: {say: "open tv shows"}}]
+  pluto_find_show:
+    alias: Find Me A Show
+    sequence: [{service: script.pluto_voice, data: {say: "find me a show to watch"}}]
+  pluto_find_movie:
+    alias: Find Me A Movie
+    sequence: [{service: script.pluto_voice, data: {say: "find me a movie to watch"}}]
+  pluto_kids:
+    alias: Pluto Kids
+    sequence: [{service: script.pluto_voice, data: {say: "open kids"}}]
+  pluto_apps:
+    alias: Pluto Apps
+    sequence: [{service: script.pluto_voice, data: {say: "open apps"}}]
+
+  # ---- channels: copy a block per channel, the words after "play" must match a Guide channel name ----
+  pluto_ch_seven:
+    alias: Channel Seven
+    sequence: [{service: script.pluto_voice, data: {say: "play seven"}}]
+  pluto_ch_nine:
+    alias: Channel Nine
+    sequence: [{service: script.pluto_voice, data: {say: "play nine"}}]
+  pluto_ch_ten:
+    alias: Channel Ten
+    sequence: [{service: script.pluto_voice, data: {say: "play ten"}}]
+  pluto_ch_abc:
+    alias: ABC TV
+    sequence: [{service: script.pluto_voice, data: {say: "play abc"}}]
+  pluto_ch_abc_news:
+    alias: ABC News
+    sequence: [{service: script.pluto_voice, data: {say: "play abc news"}}]
+  pluto_ch_sbs:
+    alias: SBS
+    sequence: [{service: script.pluto_voice, data: {say: "play sbs"}}]
+  pluto_ch_fox_footy:
+    alias: Fox Footy
+    sequence: [{service: script.pluto_voice, data: {say: "play fox footy"}}]
+  pluto_ch_fox_cricket:
+    alias: Fox Cricket
+    sequence: [{service: script.pluto_voice, data: {say: "play fox cricket"}}]
+  pluto_ch_fox_league:
+    alias: Fox League
+    sequence: [{service: script.pluto_voice, data: {say: "play fox league"}}]
+  pluto_ch_fox_sports:
+    alias: Fox Sports
+    sequence: [{service: script.pluto_voice, data: {say: "play fox sports 503"}}]
+  pluto_ch_afl:
+    alias: The Footy
+    sequence: [{service: script.pluto_voice, data: {say: "play afl"}}]
+
+  # ---- search: Alexa can't pass free text to a scene, so set the words first (routine or dashboard) ----
+  pluto_search:
+    alias: Pluto Search
+    sequence:
+      - service: script.pluto_voice
+        data: {say: "search for {{ states('input_text.pluto_search') }}"}
+
+  # ---- any title, typed: the dashboard box (input_text.pluto_search) + a Watch button ----
+  pluto_watch_typed:
+    alias: Watch Typed Title
+    icon: mdi:play-box-outline
+    sequence:
+      - service: script.pluto_voice
+        data: {say: "i want to watch {{ states('input_text.pluto_search') }}"}
+
+  # ---- "Movie night" style combos ----
+  pluto_footy_night:
+    alias: Footy Night
+    sequence:
+      - service: script.pluto_voice
+        data: {say: "turn on the tv"}
+      - delay: {seconds: 6}
+      - service: script.pluto_voice
+        data: {say: "play fox footy"}
+
+  # ---- power: a clean shutdown of the Pi before you cut power (Argon remote / wall switch) ----
+  pluto_shutdown_pi:
+    alias: Shut Down Pi
+    sequence:
+      - service: script.pluto_voice
+        data: {say: "tv off"}
+      - delay: "00:00:05"
+      - service: kodi.call_method
+        target: {entity_id: media_player.kodi}
+        data: {method: System.Shutdown}
+
+# Any title by voice without Alexa: Home Assistant's own Assist (the microphone in the HA phone app, or a
+# dashboard Assist button). "I want to watch Bluey", "play The Bear", "put on Elemental" - the words are
+# free text, so brand-new shows work; Pluto opens the show's or movie's page (Search if nothing matches).
+conversation:
+  intents:
+    PlutoWatch:
+      - "[I ](want|wanna|would like) to watch {title}"
+      - "(play|watch|start|open|put on) {title}"
+      - "let's watch {title}"
+    PlutoFindMovie:
+      - "find me a (movie|film)[ to watch]"
+    PlutoFindShow:
+      - "find me a (show|series)[ to watch]"
+    PlutoSay:
+      - "(tell|ask) pluto [to ]{say}"
+
+intent_script:
+  PlutoWatch:
+    action:
+      - service: script.pluto_voice
+        data: {say: "i want to watch {{ title }}"}
+    speech:
+      text: "Opening {{ title }} on the TV"
+  PlutoFindMovie:
+    action:
+      - service: script.pluto_voice
+        data: {say: "find me a movie to watch"}
+    speech:
+      text: "Finding you a movie"
+  PlutoFindShow:
+    action:
+      - service: script.pluto_voice
+        data: {say: "find me a show to watch"}
+    speech:
+      text: "Finding you a show"
+  PlutoSay:
+    action:
+      - service: script.pluto_voice
+        data: {say: "{{ say }}"}
+    speech:
+      text: "Done"
+
+automation:
+  - alias: Pluto - send the command that waited for Kodi
+    trigger:
+      - platform: state
+        entity_id: media_player.kodi
+        from: unavailable
+    condition:
+      - condition: template
+        value_template: "{{ states('input_text.pluto_pending') not in ('', 'unknown') }}"
+    action:
+      - delay: "00:00:08"
+      - service: rest_command.pluto_say
+        data:
+          host: !secret kodi_host
+          say: "{{ states('input_text.pluto_pending') }}"
+      - service: input_text.set_value
+        target: {entity_id: input_text.pluto_pending}
+        data: {value: ""}
+
+# A contact sensor Alexa Routines can trigger on ("When Pluto TV On opens -> open Pluto Player"):
+# on while Kodi is reachable, i.e. the TV is up. Routines cannot watch a media player's power.
+template:
+  - binary_sensor:
+      - name: Pluto TV On
+        unique_id: pluto_tv_on
+        device_class: opening
+        state: "{{ states('media_player.kodi') not in ('unavailable', 'unknown', 'off') }}"
+
+# Home Assistant's Alexa Smart Home API: without this block the skill's discovery finds nothing.
+# Every Pluto script is offered as a scene; the Kodi player as a media device; the TV-on sensor for Routines.
+alexa:
+  smart_home:
+    filter:
+      include_domains: [script]
+      include_entities: [media_player.kodi, binary_sensor.pluto_tv_on]

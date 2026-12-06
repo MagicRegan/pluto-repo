@@ -1,0 +1,85 @@
+# Lovelace "Pluto remote" card for Home Assistant (what the "HOW-TO Control Kodi from Home
+# Assistant" video builds, pointed at Pluto). Dashboard -> Edit -> Add card -> Manual -> paste.
+# Needs the Kodi integration set up; replace media_player.kodi with your entity id if different.
+type: vertical-stack
+cards:
+  - type: media-control
+    entity: media_player.kodi
+  # Type any show or movie (brand new ones too) and tap Watch; Pluto opens its page.
+  - type: entities
+    entities:
+      - entity: input_text.pluto_search
+        name: Show or movie
+  - type: button
+    name: Watch
+    icon: mdi:play-box-outline
+    tap_action: {action: call-service, service: script.pluto_watch_typed}
+  - type: horizontal-stack
+    cards:
+      - type: button
+        name: Home
+        icon: mdi:home
+        tap_action: {action: call-service, service: script.pluto_home}
+      - type: button
+        name: Guide
+        icon: mdi:television-guide
+        tap_action: {action: call-service, service: script.pluto_guide}
+      - type: button
+        name: Movies
+        icon: mdi:movie-open
+        tap_action: {action: call-service, service: script.pluto_movies}
+      - type: button
+        name: Shows
+        icon: mdi:television-classic
+        tap_action: {action: call-service, service: script.pluto_shows}
+      - type: button
+        name: For me
+        icon: mdi:star
+        tap_action: {action: call-service, service: script.pluto_find_show}
+  - type: horizontal-stack
+    cards:
+      - type: button
+        icon: mdi:arrow-up
+        tap_action: {action: call-service, service: kodi.call_method,
+                     target: {entity_id: media_player.kodi}, data: {method: Input.Up}}
+  - type: horizontal-stack
+    cards:
+      - type: button
+        icon: mdi:arrow-left
+        tap_action: {action: call-service, service: kodi.call_method,
+                     target: {entity_id: media_player.kodi}, data: {method: Input.Left}}
+      - type: button
+        icon: mdi:checkbox-blank-circle-outline
+        name: OK
+        tap_action: {action: call-service, service: kodi.call_method,
+                     target: {entity_id: media_player.kodi}, data: {method: Input.Select}}
+      - type: button
+        icon: mdi:arrow-right
+        tap_action: {action: call-service, service: kodi.call_method,
+                     target: {entity_id: media_player.kodi}, data: {method: Input.Right}}
+  - type: horizontal-stack
+    cards:
+      - type: button
+        icon: mdi:arrow-down
+        tap_action: {action: call-service, service: kodi.call_method,
+                     target: {entity_id: media_player.kodi}, data: {method: Input.Down}}
+  - type: horizontal-stack
+    cards:
+      - type: button
+        name: Back
+        icon: mdi:keyboard-return
+        tap_action: {action: call-service, service: kodi.call_method,
+                     target: {entity_id: media_player.kodi}, data: {method: Input.Back}}
+      - type: button
+        name: Info
+        icon: mdi:information-outline
+        tap_action: {action: call-service, service: kodi.call_method,
+                     target: {entity_id: media_player.kodi}, data: {method: Input.Info}}
+      - type: button
+        name: Stop
+        icon: mdi:stop
+        tap_action: {action: call-service, service: script.pluto_stop}
+      - type: button
+        name: TV off
+        icon: mdi:power
+        tap_action: {action: call-service, service: script.pluto_tv_off}
