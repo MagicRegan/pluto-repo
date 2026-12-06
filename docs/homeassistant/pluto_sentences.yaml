@@ -1,0 +1,27 @@
+# Pluto sentences for Home Assistant Assist. Copy to <config>/custom_sentences/en/pluto.yaml and restart HA.
+# "I want to watch Bluey", "play The Bear", "put on Elemental" - any title, brand new ones too.
+language: "en"
+intents:
+  PlutoWatch:
+    data:
+      - sentences:
+          - "[I ](want|wanna|would like) to watch {title}"
+          - "(play|watch|start|put on) {title}"
+          - "let's watch {title}"
+  PlutoFindMovie:
+    data:
+      - sentences:
+          - "find me a (movie|film)[ to watch]"
+  PlutoFindShow:
+    data:
+      - sentences:
+          - "find me a (show|series)[ to watch]"
+  PlutoSay:
+    data:
+      - sentences:
+          - "(tell|ask) pluto [to ]{say}"
+lists:
+  title:
+    wildcard: true
+  say:
+    wildcard: true

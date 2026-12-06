@@ -164,22 +164,9 @@ script:
         target: {entity_id: media_player.kodi}
         data: {method: System.Shutdown}
 
-# Any title by voice without Alexa: Home Assistant's own Assist (the microphone in the HA phone app, or a
-# dashboard Assist button). "I want to watch Bluey", "play The Bear", "put on Elemental" - the words are
-# free text, so brand-new shows work; Pluto opens the show's or movie's page (Search if nothing matches).
-conversation:
-  intents:
-    PlutoWatch:
-      - "[I ](want|wanna|would like) to watch {title}"
-      - "(play|watch|start|open|put on) {title}"
-      - "let's watch {title}"
-    PlutoFindMovie:
-      - "find me a (movie|film)[ to watch]"
-    PlutoFindShow:
-      - "find me a (show|series)[ to watch]"
-    PlutoSay:
-      - "(tell|ask) pluto [to ]{say}"
-
+# Any title by voice without Alexa: Home Assistant's own Assist (the HA phone app's microphone / chat).
+# The sentences live in <config>/custom_sentences/en/pluto.yaml (free-text {title} needs a wildcard list,
+# which packages cannot declare); this block is what those sentences run.
 intent_script:
   PlutoWatch:
     action:
