@@ -5,9 +5,10 @@ intents:
   PlutoWatch:
     data:
       - sentences:
-          - "[I ](want|wanna|would like) to watch {title}"
-          - "(play|watch|start|put on) {title}"
-          - "let's watch {title}"
+          - "[I ](want|wanna|would like|'d like|need) to (watch|see) {title}"
+          - "[can you ](play|watch|start|open|show|find|search for|look up|put on|bring up) [me ]{title}"
+          - "(let's|lets) watch {title}"
+          - "{title} please"
   PlutoFindMovie:
     data:
       - sentences:
