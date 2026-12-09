@@ -9,6 +9,7 @@ Environment variables: BASE_URL (https://name.duckdns.org, no trailing /), MAILB
 optional NOT_VERIFY_SSL=True, DEBUG=True.
 """
 import json
+import re
 import logging
 import os
 import time
@@ -71,12 +72,60 @@ def _scene_sentence(event):
 REPROMPT = 'Anything else to watch?'
 
 
-def _speak(text, end=True):
-    """An Alexa reply; `end=False` keeps the skill listening so the next sentence needs no "ask Pluto Player"."""
+MOOD_QUESTION = 'What genre or mood are you feeling like?'
+MOOD_EXAMPLES = 'Say a genre or a mood - comedy, something scary, feel-good - or surprise me.'
+SURPRISE_WORDS = ('surprise', 'anything', 'any', 'whatever', 'dealer', 'random', 'don t mind', "don't mind", 'you pick', 'you choose')
+
+
+def _speak(text, end=True, attributes=None, reprompt=None):
+    """An Alexa reply; `end=False` keeps the skill listening so the next sentence needs no "ask Pluto Player".
+    `attributes` ride along in the session (what the next answer is for)."""
     response = {'outputSpeech': {'type': 'PlainText', 'text': text}, 'shouldEndSession': end}
     if not end:
-        response['reprompt'] = {'outputSpeech': {'type': 'PlainText', 'text': REPROMPT}}
-    return {'version': '1.0', 'response': response}
+        response['reprompt'] = {'outputSpeech': {'type': 'PlainText', 'text': reprompt or REPROMPT}}
+    reply = {'version': '1.0', 'response': response}
+    if attributes:
+        reply['sessionAttributes'] = attributes
+    return reply
+
+
+def _content_of(words):
+    """'movies' / 'shows' from what the viewer said, '' when neither."""
+    words = (words or '').lower()
+    if 'movie' in words or 'film' in words:
+        return 'movies'
+    if 'show' in words or 'series' in words or 'tv' in words:
+        return 'shows'
+    return ''
+
+
+def _slot(intent, name):
+    return (((intent.get('slots') or {}).get(name) or {}).get('value') or '').strip()
+
+
+def _mood_sentence(mood, content):
+    """Pluto's sentence for a mood answer: "find me a scary movie"; surprise -> "find me any show"
+    (Pluto's "any" is its surprise-me: a title it has not picked lately)."""
+    mood = (mood or '').lower().strip()
+    if not mood or any(word in mood for word in SURPRISE_WORDS):
+        mood = 'any'
+    mood = re.sub(r'^(something|anything|a bit|kind of|sort of)\s+', '', mood)
+    return 'find me a {} {}'.format(mood, 'movie' if content == 'movies' else 'show')
+
+
+def _ask_mood(content):
+    return _speak(MOOD_QUESTION, end=False, attributes={'awaiting': 'mood', 'content': content or 'shows'},
+                  reprompt=MOOD_EXAMPLES)
+
+
+def _answer_mood(mood, content):
+    sent = _say_to_pluto(_mood_sentence(mood, content))
+    what = 'movie' if content == 'movies' else 'show'
+    if 'any' in _mood_sentence(mood, content).split():
+        return _speak('Surprise coming up - one {} you have not seen lately.'.format(what) if sent
+                      else 'The TV is off; a {} will start when it is back on.'.format(what), end=True)
+    return _speak('Playing a {} {}.'.format(mood, what) if sent
+                  else 'The TV is off; a {} {} will start when it is back on.'.format(mood, what), end=True)
 
 
 def _say_to_pluto(sentence):
@@ -106,18 +155,32 @@ def _custom_skill(event):
         return {'version': '1.0', 'response': {'shouldEndSession': True}}
     intent = request.get('intent') or {}
     name = intent.get('name', '')
+    session = (event.get('session') or {}).get('attributes') or {}
+    awaiting_mood = session.get('awaiting') == 'mood'
     if name in ('AMAZON.StopIntent', 'AMAZON.CancelIntent', 'AMAZON.NavigateHomeIntent'):
         return _speak('OK')
     if name == 'AMAZON.HelpIntent':
-        return _speak('Say the name of a show or movie, like: I want to watch Bluey. Or: find me a movie.', end=False)
+        return _speak('Say the name of a show or movie, like: I want to watch Bluey. Or: I want to watch a movie, '
+                      'and I will ask what you are in the mood for.', end=False)
     if name == 'AMAZON.FallbackIntent':
+        if awaiting_mood:
+            return _speak(MOOD_EXAMPLES, end=False, attributes=session, reprompt=MOOD_EXAMPLES)
         return _speak('I did not catch a title. Which show or movie?', end=False)
     if name == 'FindMeIntent':
-        what = ((intent.get('slots') or {}).get('what') or {}).get('value', '')
-        sentence = 'find me a movie' if 'movie' in what or 'film' in what else 'find me a show'
-        _say_to_pluto(sentence)
-        return _speak('Picking something you might like.', end=False)
-    title = ((intent.get('slots') or {}).get('title') or {}).get('value', '')
+        what = _slot(intent, 'what')
+        mood = _slot(intent, 'mood')
+        if mood:
+            return _answer_mood(mood, _content_of(what) or 'shows')
+        return _ask_mood(_content_of(what))
+    if name == 'MoodIntent':
+        mood = _slot(intent, 'mood') or 'surprise me'
+        return _answer_mood(mood, session.get('content') or _content_of(_slot(intent, 'what')) or 'shows')
+    title = _slot(intent, 'title')
+    if awaiting_mood and title:
+        return _answer_mood(title, session.get('content') or 'shows')
+    if title and _content_of(title) and len(title.split()) <= 3 and title.lower().strip('a ') in (
+            'movie', 'film', 'show', 'tv show', 'series', 'tv series', 'something'):
+        return _ask_mood(_content_of(title))
     if not title:
         return _speak('Which show or movie?', end=False)
     sent = _say_to_pluto('play {}'.format(title))
@@ -150,8 +213,12 @@ def _video_sentence(payload):
     if by_type.get('SportsTeam') or by_type.get('League') or by_type.get('Sport'):
         return 'search for {}'.format(by_type.get('SportsTeam') or by_type.get('League') or by_type.get('Sport'))
     if by_type.get('Genre') or by_type.get('MediaType'):
-        what = '{} {}'.format(by_type.get('Genre', ''), by_type.get('MediaType', '')).lower()
-        return 'find me a movie' if 'movie' in what or 'film' in what else 'find me a show'
+        # "Alexa, play a comedy" / "a scary movie": one title in that genre, a different one each time.
+        # A bare "a movie" / "a show" lets Pluto ask the genre-or-mood question on the TV, since a
+        # video skill cannot ask back.
+        content = _content_of(by_type.get('MediaType', '')) or 'shows'
+        return _mood_sentence(by_type.get('Genre', ''), content) if by_type.get('Genre') else (
+            'find me a movie' if content == 'movies' else 'find me a show')
     words = (payload.get('searchText') or {}).get('transcribed', '')
     return 'i want to watch {}'.format(words) if words else ''
 

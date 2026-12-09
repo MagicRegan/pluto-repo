@@ -1,0 +1,335 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "invocationName": "pluto player",
+      "intents": [
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "PlayTitleIntent",
+          "slots": [
+            {
+              "name": "title",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "samples": [
+            "play {title}",
+            "to play {title}",
+            "put on {title}",
+            "i want to watch {title}",
+            "i wanna watch {title}",
+            "start {title}",
+            "watch {title}"
+          ]
+        },
+        {
+          "name": "FindMeIntent",
+          "slots": [
+            {
+              "name": "what",
+              "type": "WhatType"
+            },
+            {
+              "name": "mood",
+              "type": "MoodType"
+            }
+          ],
+          "samples": [
+            "find me a {what}",
+            "to find me a {what}",
+            "find me a {what} to watch",
+            "pick a {what} for me",
+            "recommend a {what}",
+            "i want to watch a {what}",
+            "i would like to watch a {what}",
+            "i feel like a {what}",
+            "i feel like watching a {what}",
+            "put on a {what}",
+            "find me something to watch",
+            "find me a {mood} {what}",
+            "i want to watch a {mood} {what}",
+            "put on a {mood} {what}",
+            "i feel like a {mood} {what}",
+            "play a {mood} {what}",
+            "i want to watch something {mood}"
+          ]
+        },
+        {
+          "name": "MoodIntent",
+          "slots": [
+            {
+              "name": "mood",
+              "type": "MoodType"
+            },
+            {
+              "name": "what",
+              "type": "WhatType"
+            }
+          ],
+          "samples": [
+            "{mood}",
+            "something {mood}",
+            "a {mood} one",
+            "a {mood} {what}",
+            "something {mood} please",
+            "i feel like {mood}",
+            "i feel like something {mood}",
+            "i am in the mood for {mood}",
+            "i am in the mood for something {mood}",
+            "surprise me",
+            "you pick",
+            "anything",
+            "i do not mind",
+            "dealer's choice",
+            "make it {mood}",
+            "how about {mood}"
+          ]
+        }
+      ],
+      "types": [
+        {
+          "name": "WhatType",
+          "values": [
+            {
+              "name": {
+                "value": "show",
+                "synonyms": [
+                  "tv show",
+                  "series",
+                  "something"
+                ]
+              }
+            },
+            {
+              "name": {
+                "value": "movie",
+                "synonyms": [
+                  "film"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "MoodType",
+          "values": [
+            {
+              "name": {
+                "value": "comedy"
+              }
+            },
+            {
+              "name": {
+                "value": "funny"
+              }
+            },
+            {
+              "name": {
+                "value": "scary"
+              }
+            },
+            {
+              "name": {
+                "value": "horror"
+              }
+            },
+            {
+              "name": {
+                "value": "action"
+              }
+            },
+            {
+              "name": {
+                "value": "adventure"
+              }
+            },
+            {
+              "name": {
+                "value": "drama"
+              }
+            },
+            {
+              "name": {
+                "value": "thriller"
+              }
+            },
+            {
+              "name": {
+                "value": "crime"
+              }
+            },
+            {
+              "name": {
+                "value": "mystery"
+              }
+            },
+            {
+              "name": {
+                "value": "sci-fi"
+              }
+            },
+            {
+              "name": {
+                "value": "science fiction"
+              }
+            },
+            {
+              "name": {
+                "value": "fantasy"
+              }
+            },
+            {
+              "name": {
+                "value": "romance"
+              }
+            },
+            {
+              "name": {
+                "value": "romantic"
+              }
+            },
+            {
+              "name": {
+                "value": "family"
+              }
+            },
+            {
+              "name": {
+                "value": "kids"
+              }
+            },
+            {
+              "name": {
+                "value": "animation"
+              }
+            },
+            {
+              "name": {
+                "value": "animated"
+              }
+            },
+            {
+              "name": {
+                "value": "documentary"
+              }
+            },
+            {
+              "name": {
+                "value": "reality"
+              }
+            },
+            {
+              "name": {
+                "value": "western"
+              }
+            },
+            {
+              "name": {
+                "value": "war"
+              }
+            },
+            {
+              "name": {
+                "value": "musical"
+              }
+            },
+            {
+              "name": {
+                "value": "christmas"
+              }
+            },
+            {
+              "name": {
+                "value": "aussie"
+              }
+            },
+            {
+              "name": {
+                "value": "classics"
+              }
+            },
+            {
+              "name": {
+                "value": "marvel"
+              }
+            },
+            {
+              "name": {
+                "value": "pixar"
+              }
+            },
+            {
+              "name": {
+                "value": "disney"
+              }
+            },
+            {
+              "name": {
+                "value": "chill"
+              }
+            },
+            {
+              "name": {
+                "value": "relaxing"
+              }
+            },
+            {
+              "name": {
+                "value": "feel-good"
+              }
+            },
+            {
+              "name": {
+                "value": "sad"
+              }
+            },
+            {
+              "name": {
+                "value": "exciting"
+              }
+            },
+            {
+              "name": {
+                "value": "spooky"
+              }
+            },
+            {
+              "name": {
+                "value": "surprise me"
+              }
+            },
+            {
+              "name": {
+                "value": "anything"
+              }
+            },
+            {
+              "name": {
+                "value": "whatever"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

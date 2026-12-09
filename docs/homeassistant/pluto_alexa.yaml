@@ -179,13 +179,19 @@ intent_script:
       - service: script.pluto_voice
         data: {say: "find me a movie to watch"}
     speech:
-      text: "Finding you a movie"
+      text: "What genre or mood are you feeling like? Say, for example, a scary movie, or surprise me."
   PlutoFindShow:
     action:
       - service: script.pluto_voice
         data: {say: "find me a show to watch"}
     speech:
-      text: "Finding you a show"
+      text: "What genre or mood are you feeling like? Say, for example, a comedy show, or surprise me."
+  PlutoMood:
+    action:
+      - service: script.pluto_voice
+        data: {say: "find me a {{ mood | default('any') }} {{ what | default('show') }}"}
+    speech:
+      text: "Playing one for you"
   PlutoSay:
     action:
       - service: script.pluto_voice
