@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <addons>
-<addon id="plugin.video.aussport.guide" name="Pluto" version="0.2.28" provider-name="MagicRegan">
+<addon id="plugin.video.aussport.guide" name="Pluto" version="0.2.29" provider-name="MagicRegan">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="inputstream.adaptive" version="19.0.0" optional="true"/>
